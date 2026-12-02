@@ -40,14 +40,13 @@ foreign data wrapper wasm_wrapper
 
 -- Recommended: Add Gravatar FDW server (with API key from Vault)
 select vault.create_secret('your-gravatar-api-key-value-goes-here', 'gravatar-api-key');
-create
-server gravatar_server
+create server gravatar_server
   foreign data wrapper wasm_wrapper
   options (
-    fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.1.0/gravatar_fdw.wasm',
+    fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.2.0/gravatar_fdw.wasm',
     fdw_package_name 'automattic:gravatar-fdw',
-    fdw_package_version '0.1.0',
-    fdw_package_checksum 'dddd85790810402baaf9c2b4ddc0172c204071307f836cce7d319789b62cf153',
+    fdw_package_version '0.2.0',
+    fdw_package_checksum '5273ae07e66bc2f1bb5a23d7b9e0342463971691e587bbd6f9466814a8bac11c',
     api_key_id 'your-vault-secret-uuid-here'
   );
 
@@ -55,10 +54,10 @@ server gravatar_server
 -- create server gravatar_server
 --   foreign data wrapper wasm_wrapper
 --   options (
---     fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.1.0/gravatar_fdw.wasm',
+--     fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.2.0/gravatar_fdw.wasm',
 --     fdw_package_name 'automattic:gravatar-fdw',
---     fdw_package_version '0.1.0',
---     fdw_package_checksum 'dddd85790810402baaf9c2b4ddc0172c204071307f836cce7d319789b62cf153',
+--     fdw_package_version '0.2.0',
+--     fdw_package_checksum '5273ae07e66bc2f1bb5a23d7b9e0342463971691e587bbd6f9466814a8bac11c',
 --     api_key 'your-direct-api-key-here'
 --   );
 
@@ -66,10 +65,10 @@ server gravatar_server
 -- create server gravatar_server
 --   foreign data wrapper wasm_wrapper
 --   options (
---     fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.1.0/gravatar_fdw.wasm',
+--     fdw_package_url 'https://github.com/Automattic/gravatar-wasm-fdw/releases/download/v0.2.0/gravatar_fdw.wasm',
 --     fdw_package_name 'automattic:gravatar-fdw',
---     fdw_package_version '0.1.0',
---     fdw_package_checksum 'dddd85790810402baaf9c2b4ddc0172c204071307f836cce7d319789b62cf153'
+--     fdw_package_version '0.2.0',
+--     fdw_package_checksum '5273ae07e66bc2f1bb5a23d7b9e0342463971691e587bbd6f9466814a8bac11c'
 --   );
 
 -- Create required schemas
@@ -80,38 +79,10 @@ server gravatar_server
 -- Create schema and tables
 create schema if not exists gravatar;
 
-CREATE
-FOREIGN TABLE gravatar.profiles (
-  hash text,
-  email text,
-  display_name text,
-  profile_url text,
-  avatar_url text,
-  avatar_alt_text text,
-  location text,
-  description text,
-  job_title text,
-  company text,
-  verified_accounts jsonb,
-  pronunciation text,
-  pronouns text,
-  timezone text,
-  first_name text,
-  last_name text,
-  is_organization bool,
-  links jsonb,
-  interests jsonb,
-  payments jsonb,
-  contact_info jsonb,
-  number_verified_accounts int,
-  last_profile_edit timestamp,
-  registration_date timestamp,
-  json jsonb  -- Complete profile data as JSON
-)
-SERVER gravatar_server
-OPTIONS (
-  table 'profiles'
-);
+-- Create tables by importing foreign schemas
+import foreign schema gravatar
+  from server gravatar_server
+  into gravatar;
 
 ```
 
@@ -172,7 +143,6 @@ WHERE email = 'user@example.com';
   - Use separate queries for each email address
   - Multiple email conditions will return an error (when detected – see below)
   - Using `OR` like `email = 'a@example.com' OR email = 'b@example.com'` is not supported and _most likely_ will return zero results. This is a limitation on Wrappers library in which our FDW implementation does not receive any WHERE clauses.
-- No automatic schema import (yet)
 - Read-only (no INSERT/UPDATE/DELETE operations)
 - Any request failure implies three retries with exponential backoff.
     - This is Wrapper's default behaviour and can't be disabled.
