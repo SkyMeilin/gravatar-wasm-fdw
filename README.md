@@ -156,4 +156,4 @@ This project is based on the [postgres-wasm-fdw](https://github.com/supabase-com
 which is licensed under Apache 2.0. The original template code remains under Apache 2.0 license - see
 the [LICENSE-APACHE](LICENSE-APACHE) file for details.
 
-The combined work is distributed under GPL v3.0, which is compatible with Apache 2.0.
+The combined work is distributed under Apache 2.0.
